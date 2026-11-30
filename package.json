@@ -1,0 +1,39 @@
+{
+  "name": "japfa-course",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "template": "node scripts/build-template.mjs",
+    "dev": "npm run template && vite",
+    "build": "npm run template && vue-tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@volar/monaco": "2.4.23",
+    "@vue/language-core": "3.0.8",
+    "@vue/language-service": "3.0.8",
+    "@vue/typescript-plugin": "3.0.8",
+    "@webcontainer/api": "1.6.4",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "idb-keyval": "^6.2.2",
+    "marked": "^16.0.0",
+    "monaco-editor": "0.52.2",
+    "volar-service-typescript": "0.0.65",
+    "vscode-uri": "3.1.0",
+    "vue": "^3.5.24"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.2",
+    "playwright-core": "^1.56.0",
+    "typescript": "5.9.3",
+    "vite": "^7.2.2",
+    "vue-tsc": "^3.1.4"
+  },
+  "overrides": {
+    "@volar/language-service": "2.4.23",
+    "@volar/language-core": "2.4.23",
+    "@volar/typescript": "2.4.23"
+  }
+}
