@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { marked } from 'marked'
 import Icon from './Icon.vue'
 import { store } from '../store'
+import { solutionLock } from '../runtime/solutions'
 import {
   currentLesson,
   isDone,
@@ -178,8 +179,12 @@ const next = computed(() => lesson.value && neighbour(lesson.value, 1))
             <Icon name="undo" /> Batalkan selesai
           </button>
         </template>
-        <button class="btn" title="Bandingkan kode Anda dengan solusi" @click="store.solutionFor = lesson.files[0]!">
-          <Icon name="eye" /> Solusi
+        <button
+          class="btn"
+          :title="solutionLock.unlocked ? 'Bandingkan kode Anda dengan solusi' : 'Solusi dikunci: perlu password trainer'"
+          @click="store.solutionFor = lesson.files[0]!"
+        >
+          <Icon :name="solutionLock.unlocked ? 'eye' : 'lock'" /> Solusi
         </button>
       </div>
       <p v-if="lesson.check?.type === 'test' && lastRun" class="last-run">

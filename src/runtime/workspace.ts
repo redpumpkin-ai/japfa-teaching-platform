@@ -14,7 +14,8 @@ export type PostmanItem = {
 type WorkspaceBundle = {
   builtAt: string
   files: Record<string, string>
-  solutions: Record<string, string>
+  /** Encrypted lesson solutions: see runtime/solutions.ts. */
+  solutionsLocked: { salt: string; iv: string; iterations: number; data: string }
   collection: { item: PostmanItem[]; variable?: { key: string; value: string }[] }
 }
 
@@ -26,4 +27,3 @@ export const workspacePaths = Object.keys(workspace.files)
   .sort()
 
 export const starterOf = (path: string) => workspace.files[path] ?? ''
-export const solutionOf = (path: string) => workspace.solutions[path]

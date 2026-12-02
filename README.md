@@ -19,6 +19,12 @@ npm run dev          # http://localhost:5180
 
 Smoke test end-to-end (dev server harus jalan): `node scripts/e2e.mjs [folder-screenshot]`.
 
+**Password solusi.** Tombol *Solusi* dikunci dengan password trainer dari `.env`
+(`SOLUTION_PASSWORD`, lihat `.env.example`). Saat `npm run template` solusi dienkripsi (AES-GCM,
+kunci PBKDF2 dari password), jadi bundle browser hanya berisi ciphertext; tanpa password, isinya
+tidak bisa dibaca lewat DevTools. Browser yang sudah dibuka trainer tetap terbuka (ikon gembok di
+modal untuk mengunci lagi). Ganti password → jalankan ulang `npm run template`.
+
 ## Cara kerja
 
 | Bagian | Isi |
