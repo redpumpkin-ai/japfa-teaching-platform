@@ -41,6 +41,11 @@ const paths: Record<string, string> = {
   sun: 'M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4',
   moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
   server: 'M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01',
+  search: 'M10.5 10.5m-6.5 0a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M15.5 15.5L20.5 20.5',
+  replace: 'M4 4h7v6H4zM13 14h7v6h-7zM14 4.5h2.5A2.5 2.5 0 0 1 19 7v3M17 8l2 2 2-2M10 19.5H7.5A2.5 2.5 0 0 1 5 17v-3M7 16l-2-2-2 2',
+  'replace-all': 'M3 4h7v5H3zM3 11.5h7M14 13h7v7h-7zM13 4.5h3.5A2.5 2.5 0 0 1 19 7v3M17 8l2 2 2-2',
+  ellipsis: 'M6 12h.01M12 12h.01M18 12h.01',
+  'clear-all': 'M4 7h10M4 12h7M4 17h5M14 14l6 6M20 14l-6 6',
 }
 </script>
 

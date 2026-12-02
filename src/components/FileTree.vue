@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import Icon from './Icon.vue'
+import SearchPanel from './SearchPanel.vue'
+import { openSearch } from '../search'
 import { store } from '../store'
 import { workspacePaths } from '../runtime/workspace'
 import { isModified } from '../runtime/container'
@@ -83,6 +85,9 @@ function toggle(n: Node) {
     >
       <Icon name="panel-open" :size="18" />
     </button>
+    <button class="icon-btn" title="Search (Ctrl+Shift+F)" aria-label="Search" @click="openSearch()">
+      <Icon name="search" :size="16" />
+    </button>
     <button class="rail-label" title="Tampilkan panel file" @click="store.showTree = true">
       <Icon name="folder" :size="15" /> Files
     </button>
@@ -90,9 +95,32 @@ function toggle(n: Node) {
 
   <section v-else class="pane tree">
     <div class="pane-head">
-      <span class="pane-title">Files</span>
+      <div class="views" role="tablist">
+        <button
+          class="view"
+          role="tab"
+          :aria-selected="store.sideView === 'files'"
+          :class="{ active: store.sideView === 'files' }"
+          title="Explorer"
+          aria-label="Files"
+          @click="store.sideView = 'files'"
+        >
+          <Icon name="folder" :size="14" /> <span class="view-label">Files</span>
+        </button>
+        <button
+          class="view"
+          role="tab"
+          :aria-selected="store.sideView === 'search'"
+          :class="{ active: store.sideView === 'search' }"
+          title="Search (Ctrl+Shift+F)"
+          aria-label="Search"
+          @click="store.sideView = 'search'"
+        >
+          <Icon name="search" :size="14" /> <span class="view-label">Search</span>
+        </button>
+      </div>
       <div style="flex: 1" />
-      <div class="hover-actions">
+      <div v-if="store.sideView === 'files'" class="hover-actions">
         <button
           class="icon-btn"
           title="Collapse Folders in Explorer"
@@ -111,10 +139,11 @@ function toggle(n: Node) {
         <Icon name="panel-close" :size="18" />
       </button>
     </div>
-    <div class="search">
+    <SearchPanel v-if="store.sideView === 'search'" />
+    <div v-if="store.sideView === 'files'" class="search">
       <input v-model="filter" placeholder="Cari file…" aria-label="Cari file" />
     </div>
-    <div class="list">
+    <div v-if="store.sideView === 'files'" class="list">
       <template v-if="filter.trim()">
         <button
           v-for="p in matches"
@@ -152,9 +181,42 @@ function toggle(n: Node) {
 .tree {
   height: 100%;
 }
+.tree {
+  container: sidepanel / inline-size;
+}
 .tree .pane-head {
   height: 38px;
   gap: 2px;
+  padding-left: 6px;
+}
+.views {
+  display: flex;
+  gap: 2px;
+}
+.view {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--text-3);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.view:hover {
+  color: var(--text);
+}
+.view.active {
+  background: var(--surface-3);
+  color: var(--text);
+}
+@container sidepanel (max-width: 230px) {
+  .view-label {
+    display: none;
+  }
 }
 /* Explorer actions appear on hover (or keyboard focus), as in VS Code. */
 .hover-actions {
