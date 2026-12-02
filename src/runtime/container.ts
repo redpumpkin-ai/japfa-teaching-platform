@@ -80,6 +80,7 @@ async function run(cmd: string, args: string[], channel: LogChannel, timeoutMs?:
   return code
 }
 const TIMED_OUT = -999
+const DB_SETUP_TIMEOUT_MS = 45_000
 
 // ---------------------------------------------------------------------------------------------
 export async function boot() {
@@ -121,15 +122,28 @@ export async function boot() {
     // IntelliSense: hand the installed type definitions to the editor (in the background).
     collectTypeLibraries().then(async (libs) => (await import('../editor/intellisense')).setTypeLibraries(libs))
 
+    // The web app does not need the database: start it now, so edits show up in the preview
+    // even while the database is still being prepared.
+    setStep('web', 'running')
+    const web = startWeb()
+
     t = performance.now()
     setStep('database', 'running')
-    const seeded = await run('npm', ['run', 'db:setup'], 'setup')
-    if (seeded !== 0) throw new Error('Database gagal disiapkan. Lihat tab Terminal → Setup.')
-    setStep('database', 'done', t)
+    let seeded = await run('npm', ['run', 'db:setup'], 'setup', DB_SETUP_TIMEOUT_MS)
+    if (seeded !== 0) {
+      // A broken or half-saved database snapshot must not lock the participant out: start over
+      // from a fresh seeded database (their code is untouched).
+      writeLog(
+        'setup',
+        `\x1b[33m${seeded === TIMED_OUT ? 'db:setup terlalu lama' : 'db:setup gagal'}; membuat ulang database dari seed…\x1b[0m\r\n`,
+      )
+      seeded = await run('npm', ['run', 'db:reset'], 'setup', DB_SETUP_TIMEOUT_MS)
+      if (seeded === 0) await persistDatabase()
+    }
+    setStep('database', seeded === 0 ? 'done' : 'error', t)
 
     setStep('api', 'running')
-    setStep('web', 'running')
-    await Promise.all([startApi(), startWeb(), startHttpRunner()])
+    await Promise.all([startApi(), web, startHttpRunner()])
     // The participant's own backend code may not compile yet (half-finished TODO). That must
     // not block the workspace: the API restarts by itself on the next save.
     const apiStarted = await waitFor(() => store.apiUp, 45_000).then(
@@ -197,7 +211,7 @@ export async function startApi() {
 function describeCrash(output: string, code: number) {
   const lines = stripAnsi(output).split(/\r?\n/)
   const error =
-    lines.find((l) => /^\s*(\w*Error|Error).*:/.test(l))?.trim() ??
+    lines.find((l) => /^\s*(\w*Error|Error)\b.*:/.test(l))?.trim() ??
     lines.find((l) => /error/i.test(l))?.trim() ??
     `Proses API berhenti (exit code ${code})`
   const frame = lines.find((l) => /\/backend\/src\/[^\s:)]+\.ts/.test(l))
@@ -303,9 +317,13 @@ export const isModified = (path: string) => store.files[path] !== workspace.file
 
 // ---------------------------------------------------------------------------------------------
 // Database
+const SQLITE_HEADER = 'SQLite format 3\0'
 export async function persistDatabase() {
   try {
     const bytes = await wc.fs.readFile(DB_PATH)
+    // Skip a file caught mid-write: only a complete SQLite image is worth restoring next visit.
+    const header = new TextDecoder().decode(bytes.subarray(0, 16))
+    if (header !== SQLITE_HEADER || bytes.length < 512 || bytes.length % 512) return
     await storage.saveDatabase(bytes)
   } catch {
     /* database not created yet */
