@@ -72,7 +72,7 @@ function apply() {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(16, 24, 32, 0.45);
+  background: var(--overlay);
   display: grid;
   place-items: center;
   padding: 32px;
@@ -118,10 +118,10 @@ header > div:first-of-type {
   vertical-align: -1px;
 }
 .sw.yours {
-  background: #f8c9c4;
+  background: var(--diff-del);
 }
 .sw.sol {
-  background: #c5ecd2;
+  background: var(--diff-add);
 }
 .diff {
   flex: 1;

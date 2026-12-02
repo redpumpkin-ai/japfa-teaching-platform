@@ -243,7 +243,7 @@ const groupLabel = (t: string) => t.replace(/^TODO-D\d-(BE|FE)-\d+\s*/, '') || t
   font-size: 12px;
   white-space: pre-wrap;
   background: var(--fail-soft);
-  color: #7a231e;
-  border-top: 1px solid #f6d3d0;
+  color: var(--fail-text);
+  border-top: 1px solid var(--fail-line);
 }
 </style>

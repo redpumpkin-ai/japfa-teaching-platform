@@ -6,6 +6,12 @@ import '@xterm/xterm/css/xterm.css'
 import { store } from '../store'
 import { onLog, readLog, type LogChannel } from '../runtime/logs'
 import { spawnShell, startApi } from '../runtime/container'
+import { cssVar, isDark } from '../theme'
+
+const terminalTheme = () => {
+  const fg = cssVar('--term-fg')
+  return { background: cssVar('--term-bg'), foreground: fg, cursor: fg, selectionBackground: '#ffffff33' }
+}
 
 type Tab = 'shell' | LogChannel
 const tabs: { key: Tab; label: string }[] = [
@@ -28,7 +34,7 @@ function ensure(tab: Tab) {
     convertEol: tab !== 'shell',
     cursorBlink: tab === 'shell',
     disableStdin: tab !== 'shell',
-    theme: { background: '#141a21', foreground: '#d6dee6', cursor: '#d6dee6' },
+    theme: terminalTheme(),
     scrollback: 5000,
   })
   const fit = new FitAddon()
@@ -71,6 +77,8 @@ onBeforeUnmount(() => {
   ro.disconnect()
   terms.forEach(({ term }) => term.dispose())
 })
+// Theme switch: CSS variables update first, then the terminals pick the new colours up.
+watch(isDark, () => nextTick(() => terms.forEach(({ term }) => (term.options.theme = terminalTheme()))))
 watch(
   () => store.boot.ready,
   (r) => r && active.value === 'shell' && startShell(),
@@ -110,14 +118,14 @@ watch(
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #141a21;
+  background: var(--term-bg);
 }
 .sub {
   display: flex;
   align-items: center;
   gap: 2px;
   padding: 6px 8px;
-  background: #0f141a;
+  background: var(--term-bar);
 }
 .subtab {
   display: inline-flex;
@@ -128,27 +136,27 @@ watch(
   border: 0;
   border-radius: 5px;
   background: none;
-  color: #93a1ae;
+  color: var(--term-muted);
   font-size: 12px;
   font-weight: 600;
 }
 .subtab.active {
-  background: #222b35;
-  color: #e9eef3;
+  background: var(--term-tab);
+  color: var(--term-fg);
 }
 .led {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #d6453d;
+  background: var(--fail);
 }
 .led.on {
-  background: #23a55a;
+  background: var(--pass);
 }
 .restart {
-  background: #222b35;
-  border-color: #2d3845;
-  color: #d6dee6;
+  background: var(--term-tab);
+  border-color: var(--term-border);
+  color: var(--term-fg);
 }
 .screens {
   flex: 1;

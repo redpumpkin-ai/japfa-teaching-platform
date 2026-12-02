@@ -126,7 +126,12 @@ const tone = (s?: number) => (!s ? 'err' : s < 300 ? 'ok' : s < 500 ? 'warn' : '
       <div class="col-list">
         <template v-for="(r, i) in collection" :key="r.name">
           <div v-if="r.group && r.group !== collection[i - 1]?.group" class="col-group">{{ r.group }}</div>
-          <button class="col-item" :class="{ active: active === r.name }" @click="load(r)">
+          <button
+            class="col-item"
+            :class="{ active: active === r.name }"
+            :title="`${r.method} ${r.url} · ${r.name}`"
+            @click="load(r)"
+          >
             <span class="m mono" :class="r.method.toLowerCase()">{{ r.method === 'DELETE' ? 'DEL' : r.method }}</span>
             <span class="nm">{{ r.name }}</span>
           </button>
@@ -151,9 +156,9 @@ const tone = (s?: number) => (!s ? 'err' : s < 300 ? 'ok' : s < 500 ? 'warn' : '
           <span class="mono base">localhost:3000</span>
           <input v-model="url" class="mono" spellcheck="false" aria-label="URL" />
         </div>
-        <button class="btn btn-primary send" :disabled="!store.boot.ready || sending || !!bodyError">
+        <button class="btn btn-primary send" title="Send" aria-label="Send" :disabled="!store.boot.ready || sending || !!bodyError">
           <span v-if="sending" class="spinner" />
-          <Icon v-else name="send" :size="14" /> Send
+          <Icon v-else name="send" :size="14" /> <span class="send-label">Send</span>
         </button>
       </form>
 
@@ -162,8 +167,9 @@ const tone = (s?: number) => (!s ? 'err' : s < 300 ? 'ok' : s < 500 ? 'warn' : '
         <button class="tab" :class="{ active: reqTab === 'headers' }" @click="reqTab = 'headers'">
           Headers <span class="badge" style="background: var(--surface-3)">{{ Object.keys(headers).length }}</span>
         </button>
-        <label class="auth">
-          <input v-model="sendToken" type="checkbox" /> Kirim Bearer token
+        <label class="auth" title="Kirim Bearer token">
+          <input v-model="sendToken" type="checkbox" /> <Icon name="key" :size="13" class="auth-icon" />
+          <span class="auth-label">Kirim Bearer token</span>
         </label>
       </div>
       <div class="req-body">
@@ -231,6 +237,39 @@ const tone = (s?: number) => (!s ? 'err' : s < 300 ? 'ok' : s < 500 ? 'warn' : '
   display: flex;
   height: 100%;
   min-height: 0;
+  container: apitester / inline-size;
+}
+.req-tabs .tab,
+.send {
+  white-space: nowrap;
+  flex: none;
+}
+.auth-icon {
+  display: none;
+}
+/* Getting tight: smaller collection, icon-only Send and token toggle. */
+@container apitester (max-width: 600px) {
+  .api .collection {
+    width: 160px;
+  }
+  .send-label,
+  .auth-label {
+    display: none;
+  }
+  .auth-icon {
+    display: block;
+  }
+}
+@container apitester (max-width: 470px) {
+  .api .collection {
+    width: 128px;
+  }
+  .api .col-item .m {
+    width: 30px;
+  }
+  .api .method {
+    padding: 0 2px;
+  }
 }
 .collection {
   width: 200px;
@@ -471,16 +510,16 @@ const tone = (s?: number) => (!s ? 'err' : s < 300 ? 'ok' : s < 500 ? 'warn' : '
   line-height: 1.55;
 }
 .res-body :deep(.k) {
-  color: #2456b3;
+  color: var(--json-key);
 }
 .res-body :deep(.s) {
-  color: #17734a;
+  color: var(--json-str);
 }
 .res-body :deep(.n) {
-  color: #b35c00;
+  color: var(--json-num);
 }
 .res-body :deep(.l) {
-  color: #8a2f6b;
+  color: var(--json-lit);
 }
 .res-error {
   padding: 14px;

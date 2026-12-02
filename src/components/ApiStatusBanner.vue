@@ -47,7 +47,7 @@ function openFile() {
 .crashed {
   background: var(--fail-soft);
   color: var(--fail);
-  border-bottom-color: #f6d3d0;
+  border-bottom-color: var(--fail-line);
 }
 .starting {
   align-items: center;
@@ -62,8 +62,8 @@ function openFile() {
   gap: 4px;
 }
 code {
-  color: #7a231e;
-  background: rgba(255, 255, 255, 0.6);
+  color: var(--fail-text);
+  background: var(--surface);
   padding: 4px 6px;
   border-radius: 4px;
   font-size: 12px;
