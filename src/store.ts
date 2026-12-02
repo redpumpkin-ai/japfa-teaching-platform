@@ -53,7 +53,9 @@ export const store = reactive({
   // Lesson (soal) panel minimized to a thin rail.
   lessonCollapsed: false,
   // Side panel view: file explorer or workspace search (VS Code's Explorer / Search).
-  sideView: 'files' as 'files' | 'search',
+  sideView: 'files' as 'files' | 'search' | 'changes',
+  // When equal to openPath, the editor shows that file as a diff against its starter version.
+  diffPath: '',
   // Ask the editor to select a range in a file (search results).
   reveal: null as { path: string; start: number; end: number; nonce: number } | null,
 })

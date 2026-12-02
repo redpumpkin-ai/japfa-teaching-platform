@@ -6,6 +6,7 @@ import FileTree from './components/FileTree.vue'
 import CodeEditor from './components/CodeEditor.vue'
 import RightPanel from './components/RightPanel.vue'
 import SolutionModal from './components/SolutionModal.vue'
+import Toast from './components/Toast.vue'
 import { store } from './store'
 
 // Panel layout is a per-viewer convenience, remembered in localStorage when available.
@@ -140,6 +141,7 @@ onBeforeUnmount(() => {
       <RightPanel />
     </main>
     <SolutionModal v-if="store.solutionFor" />
+    <Toast />
   </div>
 </template>
 

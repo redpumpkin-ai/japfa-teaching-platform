@@ -2,6 +2,8 @@
 import { computed, reactive, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import SearchPanel from './SearchPanel.vue'
+import ChangesPanel from './ChangesPanel.vue'
+import { changedFiles } from '../changes'
 import { openSearch } from '../search'
 import { store } from '../store'
 import { workspacePaths } from '../runtime/workspace'
@@ -118,6 +120,18 @@ function toggle(n: Node) {
         >
           <Icon name="search" :size="14" /> <span class="view-label">Search</span>
         </button>
+        <button
+          class="view"
+          role="tab"
+          :aria-selected="store.sideView === 'changes'"
+          :class="{ active: store.sideView === 'changes' }"
+          :title="`Changes: ${changedFiles.length} file diubah dari starter`"
+          :aria-label="`Changes (${changedFiles.length})`"
+          @click="store.sideView = 'changes'"
+        >
+          <Icon name="diff" :size="14" /> <span class="view-label">Changes</span>
+          <span v-if="changedFiles.length" class="badge">{{ changedFiles.length }}</span>
+        </button>
       </div>
       <div style="flex: 1" />
       <div v-if="store.sideView === 'files'" class="hover-actions">
@@ -140,6 +154,7 @@ function toggle(n: Node) {
       </button>
     </div>
     <SearchPanel v-if="store.sideView === 'search'" />
+    <ChangesPanel v-if="store.sideView === 'changes'" />
     <div v-if="store.sideView === 'files'" class="search">
       <input v-model="filter" placeholder="Cari file…" aria-label="Cari file" />
     </div>
@@ -170,7 +185,11 @@ function toggle(n: Node) {
           <Icon :name="node.dir ? (open.has(node.path) ? 'folder-open' : 'folder') : 'file'" :size="14" class="ico" />
           <span class="name">{{ node.name }}</span>
           <span v-if="lessonFiles.has(node.path)" class="todo">TODO</span>
-          <span v-else-if="!node.dir && isModified(node.path)" class="mod" title="Diubah" />
+          <span
+            v-else-if="!node.dir && isModified(node.path)"
+            class="mod"
+            title="Diubah dari versi starter · tersimpan otomatis"
+          />
         </button>
       </template>
     </div>
@@ -213,7 +232,19 @@ function toggle(n: Node) {
   background: var(--surface-3);
   color: var(--text);
 }
-@container sidepanel (max-width: 230px) {
+.badge {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--info);
+  color: var(--on-brand);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+@container sidepanel (max-width: 330px) {
   .view-label {
     display: none;
   }
