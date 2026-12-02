@@ -36,6 +36,12 @@ async function runTests(expectAll) {
 async function applySolution() {
   await page.getByRole('button', { name: 'Solusi' }).click()
   await page.getByRole('dialog').waitFor()
+  // Solutions are locked behind the trainer's password (SOLUTION_PASSWORD, default in .env).
+  const pw = page.getByLabel('Password trainer')
+  if (await pw.isVisible()) {
+    await pw.fill(process.env.SOLUTION_PASSWORD ?? 'JAPFA2026')
+    await page.getByRole('button', { name: 'Buka solusi' }).click()
+  }
   await page.waitForTimeout(800)
   return page.getByRole('button', { name: 'Terapkan solusi' })
 }

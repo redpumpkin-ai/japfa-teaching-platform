@@ -2,7 +2,8 @@ import { store } from '../store'
 import { lessonById, playableLessons, type Lesson } from './lessons'
 import { storage, type LessonProgress } from '../runtime/storage'
 import { runLessonTests, updateFile } from '../runtime/container'
-import { solutionOf, starterOf } from '../runtime/workspace'
+import { starterOf } from '../runtime/workspace'
+import { solutionOf } from '../runtime/solutions'
 
 export const currentLesson = () => lessonById(store.lessonId)
 

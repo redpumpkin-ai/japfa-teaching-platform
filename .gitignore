@@ -2,3 +2,4 @@ node_modules
 dist
 template/build
 src/generated
+.env

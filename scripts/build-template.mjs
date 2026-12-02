@@ -3,7 +3,9 @@
 //   2. Apply course-platform patches (SQLite adapter, Vite proxy, env files).
 //   3. Overlay template/overrides/** — the starter (unsolved) version of each lesson file.
 //   4. Collect the repo's working-copy version of each lesson file as its solution.
-// Output: src/generated/workspace.json  { files: {path: content}, solutions: {path: content} }
+//   5. Encrypt the solutions with SOLUTION_PASSWORD (.env): the browser bundle only carries
+//      ciphertext, so the answers cannot be read from DevTools without the trainer's password.
+// Output: src/generated/workspace.json  { files: {path: content}, solutionsLocked: {salt, iv, data} }
 //         template/build/**             (same files on disk, handy for running locally)
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs'
 import { join, relative, dirname, resolve } from 'node:path'
@@ -13,6 +15,39 @@ import { lessons } from '../src/course/lessons.data.mjs'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repo = resolve(process.env.JAPFA_REPO ?? join(root, '..', 'JAPFA', 'japfa-teaching'))
 const overridesDir = join(root, 'template', 'overrides')
+
+// .env (KEY=value lines) — kept out of the bundle: Vite only exposes VITE_* variables.
+function readEnv(file) {
+  if (!existsSync(file)) return {}
+  return Object.fromEntries(
+    readFileSync(file, 'utf8')
+      .split(/\r?\n/)
+      .map((l) => l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/))
+      .filter(Boolean)
+      .map((m) => [m[1], m[2].replace(/^(['"])(.*)\1$/, '$2')]),
+  )
+}
+const solutionPassword = process.env.SOLUTION_PASSWORD ?? readEnv(join(root, '.env')).SOLUTION_PASSWORD
+if (!solutionPassword) throw new Error('SOLUTION_PASSWORD is missing: set it in .env (see .env.example)')
+
+// Must match src/runtime/solutions.ts.
+const PBKDF2_ITERATIONS = 250_000
+async function encrypt(text, password) {
+  const { subtle } = globalThis.crypto
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const material = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey'])
+  const key = await subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+    material,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt'],
+  )
+  const data = await subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text))
+  const b64 = (bytes) => Buffer.from(bytes).toString('base64')
+  return { salt: b64(salt), iv: b64(iv), iterations: PBKDF2_ITERATIONS, data: b64(new Uint8Array(data)) }
+}
 
 const INCLUDE = [
   'package.json',
@@ -100,7 +135,7 @@ writeFileSync(
   JSON.stringify({
     builtAt: new Date().toISOString(),
     files,
-    solutions,
+    solutionsLocked: await encrypt(JSON.stringify(solutions), solutionPassword),
     // Requests for the in-platform API Tester (same collection participants know from Postman).
     collection: JSON.parse(
       readFileSync(join(repo, 'backend/postman/StockFlow-Items.postman_collection.json'), 'utf8'),
@@ -114,5 +149,5 @@ for (const [path, content] of Object.entries(files)) {
   writeFileSync(join(buildDir, path), content)
 }
 console.log(
-  `workspace: ${Object.keys(files).length} files, ${Object.keys(solutions).length} solutions (repo: ${repo})`,
+  `workspace: ${Object.keys(files).length} files, ${Object.keys(solutions).length} solutions (encrypted) (repo: ${repo})`,
 )
