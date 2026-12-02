@@ -29,6 +29,7 @@ Smoke test end-to-end (dev server harus jalan): `node scripts/e2e.mjs [folder-sc
 | `src/runtime/container.ts` | Boot WebContainer, `npm install`, `db:setup`, API :3000, Vite :5173, AutoTest (Vitest JSON), API Tester, shell |
 | `src/components/` | UI: lesson panel, file tree, Monaco editor, Webview, API Tester, AutoTest, Terminal, diff solusi |
 | `src/search.ts` + `SearchPanel.vue` | Search & replace seluruh proyek (Ctrl+Shift+F / Ctrl+Shift+H): match case, whole word, regex (`$1`), include/exclude, replace per hasil / file / semua; bisa di-undo per file dengan Ctrl+Z |
+| `src/changes.ts` + `ChangesPanel.vue` | View **Changes**: file yang berbeda dari starter (+/− baris), diff starter ↔ kode peserta di area editor, revert per file / semua. Semua tersimpan otomatis; Ctrl+S hanya menyimpan seketika (tanpa dialog browser) dan menampilkan toast |
 
 Penyesuaian terhadap repo (semuanya file *provided*, bukan bagian TODO):
 

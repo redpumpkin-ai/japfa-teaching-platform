@@ -153,6 +153,13 @@ export async function boot() {
     setStep('api', apiStarted ? 'done' : 'error')
     await waitFor(() => !!store.previewUrl, 90_000)
     store.boot.ready = true
+    // Ctrl+W out of editor habit would close the whole platform (and its runtime): ask first.
+    // Edits are already saved; this only avoids rebooting the runtime by accident.
+    window.addEventListener('beforeunload', (e) => {
+      persistFiles()
+      e.preventDefault()
+      e.returnValue = ''
+    })
     setInterval(persistDatabase, 15_000)
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) persistDatabase()
@@ -301,16 +308,23 @@ export async function flushFiles() {
   const writes = [...pendingSaves.keys()].map((path) => {
     clearTimeout(pendingSaves.get(path))
     pendingSaves.delete(path)
-    return wc.fs.writeFile(path, store.files[path] ?? '')
+    return wc.fs.writeFile(path, store.files[path] ?? '').then(() => affectsApi(path) && scheduleApiRestart())
   })
   await Promise.all(writes)
+}
+
+/** Ctrl+S: write pending edits to the runtime and the browser right away (normally ~1s later). */
+export async function saveNow() {
+  clearTimeout(persistFilesTimer)
+  await persistFiles()
+  if (wc) await flushFiles()
 }
 
 function persistFiles() {
   const changed: Record<string, string> = {}
   for (const [path, content] of Object.entries(store.files))
     if (workspace.files[path] !== content) changed[path] = content
-  storage.saveFiles(changed)
+  return storage.saveFiles(changed)
 }
 
 export const isModified = (path: string) => store.files[path] !== workspace.files[path]
