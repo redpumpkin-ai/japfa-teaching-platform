@@ -52,6 +52,10 @@ export const store = reactive({
   showTree: window.innerWidth >= 1680,
   // Lesson (soal) panel minimized to a thin rail.
   lessonCollapsed: false,
+  // Side panel view: file explorer or workspace search (VS Code's Explorer / Search).
+  sideView: 'files' as 'files' | 'search',
+  // Ask the editor to select a range in a file (search results).
+  reveal: null as { path: string; start: number; end: number; nonce: number } | null,
 })
 
 export function setStep(key: BootStepKey, status: StepStatus, startedAt?: number) {

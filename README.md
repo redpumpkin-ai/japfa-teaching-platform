@@ -28,6 +28,7 @@ Smoke test end-to-end (dev server harus jalan): `node scripts/e2e.mjs [folder-sc
 | `scripts/build-template.mjs` | Repo + patch platform + overrides → `src/generated/workspace.json`; versi working copy repo menjadi **solusi** |
 | `src/runtime/container.ts` | Boot WebContainer, `npm install`, `db:setup`, API :3000, Vite :5173, AutoTest (Vitest JSON), API Tester, shell |
 | `src/components/` | UI: lesson panel, file tree, Monaco editor, Webview, API Tester, AutoTest, Terminal, diff solusi |
+| `src/search.ts` + `SearchPanel.vue` | Search & replace seluruh proyek (Ctrl+Shift+F / Ctrl+Shift+H): match case, whole word, regex (`$1`), include/exclude, replace per hasil / file / semua; bisa di-undo per file dengan Ctrl+Z |
 
 Penyesuaian terhadap repo (semuanya file *provided*, bukan bagian TODO):
 

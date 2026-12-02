@@ -6,6 +6,7 @@ import { store } from '../store'
 import { updateFile, isModified } from '../runtime/container'
 import { currentLesson, resetToStarter } from '../course/actions'
 import { starterOf } from '../runtime/workspace'
+import { results, setSelectionReader } from '../search'
 
 const host = ref<HTMLDivElement>()
 const editor = shallowRef<monaco.editor.IStandaloneCodeEditor>()
@@ -67,6 +68,13 @@ onMounted(() => {
     if (store.files[path] !== value) updateFile(path, value)
   })
   show(store.openPath)
+  setSelectionReader(() => {
+    const ed = editor.value
+    const sel = ed?.getSelection()
+    if (!ed || !sel) return ''
+    if (!sel.isEmpty()) return ed.getModel()?.getValueInRange(sel) ?? ''
+    return ed.getModel()?.getWordAtPosition(sel.getStartPosition())?.word ?? ''
+  })
 })
 onBeforeUnmount(() => {
   editor.value?.dispose()
@@ -97,6 +105,48 @@ const opener = monaco.editor.registerEditorOpener({
 })
 
 watch(() => store.openPath, show)
+
+// Search view: select the clicked result, and mark every match of the open file (VS Code style).
+watch(
+  () => store.reveal,
+  (r) => {
+    const ed = editor.value
+    if (!ed || !r) return
+    show(r.path)
+    const model = ed.getModel()!
+    const from = model.getPositionAt(r.start)
+    const to = model.getPositionAt(r.end)
+    const range = new monaco.Range(from.lineNumber, from.column, to.lineNumber, to.column)
+    ed.setSelection(range)
+    ed.revealRangeInCenterIfOutsideViewport(range)
+    ed.focus()
+  },
+  { flush: 'post' },
+)
+let searchMarks: monaco.editor.IEditorDecorationsCollection | undefined
+watch(
+  [() => results.value.find((r) => r.path === store.openPath), () => store.sideView, editor],
+  ([file, view]) => {
+    const ed = editor.value
+    if (!ed) return
+    searchMarks ??= ed.createDecorationsCollection()
+    const model = ed.getModel()
+    if (!file || view !== 'search' || !model) return searchMarks.clear()
+    searchMarks.set(
+      file.matches.map((m) => {
+        const a = model.getPositionAt(m.start)
+        const b = model.getPositionAt(m.end)
+        return {
+          range: new monaco.Range(a.lineNumber, a.column, b.lineNumber, b.column),
+          options: {
+            className: 'search-hit',
+            overviewRuler: { color: '#d18616', position: monaco.editor.OverviewRulerLane.Center },
+          },
+        }
+      }),
+    )
+  },
+)
 watch(() => store.lessonId, highlightTodos)
 // External changes (apply solution / reset to starter) flow back into the model.
 watch(
@@ -198,6 +248,10 @@ function reset() {
 .host {
   flex: 1;
   min-height: 0;
+}
+:deep(.search-hit) {
+  background: var(--find-hit);
+  border-radius: 2px;
 }
 :deep(.todo-line) {
   background: var(--todo-soft);

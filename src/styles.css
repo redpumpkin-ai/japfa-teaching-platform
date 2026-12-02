@@ -45,6 +45,7 @@
   --todo-soft: rgba(224, 160, 48, 0.12);
   --diff-del: #f8c9c4;
   --diff-add: #c5ecd2;
+  --find-hit: rgba(234, 179, 8, 0.32);
   --overlay: rgba(16, 24, 32, 0.45);
   --term-bg: #141a21;
   --term-bar: #0f141a;
@@ -106,6 +107,7 @@
     --todo-soft: rgba(251, 191, 36, 0.08);
     --diff-del: rgba(248, 113, 113, 0.35);
     --diff-add: rgba(163, 230, 53, 0.35);
+    --find-hit: rgba(251, 191, 36, 0.3);
     --overlay: rgba(0, 0, 0, 0.6);
     --term-bg: #0a0a0a;
     --term-bar: #0d0d0d;
@@ -163,6 +165,7 @@
     --todo-soft: rgba(251, 191, 36, 0.08);
     --diff-del: rgba(248, 113, 113, 0.35);
     --diff-add: rgba(163, 230, 53, 0.35);
+    --find-hit: rgba(251, 191, 36, 0.3);
     --overlay: rgba(0, 0, 0, 0.6);
     --term-bg: #0a0a0a;
     --term-bar: #0d0d0d;
