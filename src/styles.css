@@ -27,11 +27,152 @@
   --delete: #d6453d;
   --radius: 8px;
   --radius-sm: 6px;
+  --on-brand: #ffffff;
+  --on-run: #ffffff;
+  --fail-text: #7a231e;
+  --fail-line: #f6d3d0;
+  --code: #8a2f6b;
+  --code-bg: var(--surface-3);
+  --json-key: #2456b3;
+  --json-str: #17734a;
+  --json-num: #b35c00;
+  --json-lit: #8a2f6b;
+  --chip-be-bg: #e9f0fd;
+  --chip-be-fg: #2456b3;
+  --chip-fe-bg: #eaf7ef;
+  --chip-fe-fg: #17734a;
+  --todo: #e0a030;
+  --todo-soft: rgba(224, 160, 48, 0.12);
+  --diff-del: #f8c9c4;
+  --diff-add: #c5ecd2;
+  --overlay: rgba(16, 24, 32, 0.45);
+  --term-bg: #141a21;
+  --term-bar: #0f141a;
+  --term-fg: #d6dee6;
+  --term-muted: #93a1ae;
+  --term-tab: #222b35;
+  --term-border: #2d3845;
   --shadow: 0 1px 2px rgba(16, 24, 32, 0.06), 0 1px 1px rgba(16, 24, 32, 0.04);
   --shadow-lg: 0 12px 32px rgba(16, 24, 32, 0.16);
   --font: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --mono: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;
   color-scheme: light;
+}
+
+/* Dark theme: follows the system unless the viewer picked a theme (data-theme on <html>). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface-2: #161616;
+    --surface-3: #1e1e1e;
+    --border: #232323;
+    --border-strong: #2e2e2e;
+    --text: #ededed;
+    --text-2: #a3a3a3;
+    --text-3: #6b6b6b;
+    --brand: #a3e635;
+    --brand-strong: #bef264;
+    --brand-soft: rgba(163, 230, 53, 0.1);
+    --run: #a3e635;
+    --run-strong: #bef264;
+    --pass: #a3e635;
+    --pass-soft: rgba(163, 230, 53, 0.12);
+    --fail: #f87171;
+    --fail-soft: rgba(248, 113, 113, 0.12);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.1);
+    --info: #60a5fa;
+    --info-soft: rgba(96, 165, 250, 0.12);
+    --get: #60a5fa;
+    --post: #fbbf24;
+    --patch: #c084fc;
+    --delete: #f87171;
+    --on-brand: #0a0a0a;
+    --on-run: #0a0a0a;
+    --fail-text: #fca5a5;
+    --fail-line: rgba(248, 113, 113, 0.25);
+    --code: #bef264;
+    --code-bg: #1e1e1e;
+    --json-key: #7dd3fc;
+    --json-str: #a3e635;
+    --json-num: #fbbf24;
+    --json-lit: #c084fc;
+    --chip-be-bg: rgba(96, 165, 250, 0.12);
+    --chip-be-fg: #93c5fd;
+    --chip-fe-bg: rgba(163, 230, 53, 0.12);
+    --chip-fe-fg: #bef264;
+    --todo: #fbbf24;
+    --todo-soft: rgba(251, 191, 36, 0.08);
+    --diff-del: rgba(248, 113, 113, 0.35);
+    --diff-add: rgba(163, 230, 53, 0.35);
+    --overlay: rgba(0, 0, 0, 0.6);
+    --term-bg: #0a0a0a;
+    --term-bar: #0d0d0d;
+    --term-fg: #d4d4d4;
+    --term-muted: #737373;
+    --term-tab: #1e1e1e;
+    --term-border: #2e2e2e;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #0a0a0a;
+    --surface: #111111;
+    --surface-2: #161616;
+    --surface-3: #1e1e1e;
+    --border: #232323;
+    --border-strong: #2e2e2e;
+    --text: #ededed;
+    --text-2: #a3a3a3;
+    --text-3: #6b6b6b;
+    --brand: #a3e635;
+    --brand-strong: #bef264;
+    --brand-soft: rgba(163, 230, 53, 0.1);
+    --run: #a3e635;
+    --run-strong: #bef264;
+    --pass: #a3e635;
+    --pass-soft: rgba(163, 230, 53, 0.12);
+    --fail: #f87171;
+    --fail-soft: rgba(248, 113, 113, 0.12);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.1);
+    --info: #60a5fa;
+    --info-soft: rgba(96, 165, 250, 0.12);
+    --get: #60a5fa;
+    --post: #fbbf24;
+    --patch: #c084fc;
+    --delete: #f87171;
+    --on-brand: #0a0a0a;
+    --on-run: #0a0a0a;
+    --fail-text: #fca5a5;
+    --fail-line: rgba(248, 113, 113, 0.25);
+    --code: #bef264;
+    --code-bg: #1e1e1e;
+    --json-key: #7dd3fc;
+    --json-str: #a3e635;
+    --json-num: #fbbf24;
+    --json-lit: #c084fc;
+    --chip-be-bg: rgba(96, 165, 250, 0.12);
+    --chip-be-fg: #93c5fd;
+    --chip-fe-bg: rgba(163, 230, 53, 0.12);
+    --chip-fe-fg: #bef264;
+    --todo: #fbbf24;
+    --todo-soft: rgba(251, 191, 36, 0.08);
+    --diff-del: rgba(248, 113, 113, 0.35);
+    --diff-add: rgba(163, 230, 53, 0.35);
+    --overlay: rgba(0, 0, 0, 0.6);
+    --term-bg: #0a0a0a;
+    --term-bar: #0d0d0d;
+    --term-fg: #d4d4d4;
+    --term-muted: #737373;
+    --term-tab: #1e1e1e;
+    --term-border: #2e2e2e;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
 }
 
 * {
@@ -44,6 +185,7 @@ body,
   margin: 0;
 }
 body {
+  accent-color: var(--brand);
   background: var(--bg);
   color: var(--text);
   font: 14px/1.5 var(--font);
@@ -94,7 +236,7 @@ pre {
 .btn-primary {
   background: var(--brand);
   border-color: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--brand-strong);
@@ -102,7 +244,7 @@ pre {
 .btn-run {
   background: var(--run);
   border-color: var(--run);
-  color: #fff;
+  color: var(--on-run);
   font-weight: 600;
 }
 .btn-run:hover:not(:disabled) {
@@ -144,12 +286,12 @@ pre {
   color: var(--text-2);
 }
 .chip-backend {
-  background: #e9f0fd;
-  color: #2456b3;
+  background: var(--chip-be-bg);
+  color: var(--chip-be-fg);
 }
 .chip-frontend {
-  background: #eaf7ef;
-  color: #17734a;
+  background: var(--chip-fe-bg);
+  color: var(--chip-fe-fg);
 }
 .mono {
   font-family: var(--mono);
@@ -257,8 +399,8 @@ pre {
   font-size: 12.5px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: var(--surface-3);
-  color: #8a2f6b;
+  background: var(--code-bg);
+  color: var(--code);
 }
 .prose table {
   width: 100%;

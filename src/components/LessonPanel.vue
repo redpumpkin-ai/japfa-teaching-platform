@@ -246,11 +246,11 @@ const next = computed(() => lesson.value && neighbour(lesson.value, 1))
 }
 .rail .run {
   background: var(--run);
-  color: #fff;
+  color: var(--on-run);
 }
 .rail .run:hover:not(:disabled) {
   background: var(--run-strong);
-  color: #fff;
+  color: var(--on-run);
 }
 .lesson-scroll {
   flex: 1;
@@ -353,7 +353,7 @@ h2 {
 .ticked .tick {
   background: var(--pass);
   border-color: var(--pass);
-  color: #fff;
+  color: var(--on-run);
 }
 .hint {
   margin-top: 16px;

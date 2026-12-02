@@ -31,9 +31,11 @@ const elapsed = (ms?: number) => (ms ? (ms / 1000).toFixed(1) + 's' : '')
           :key="t.key"
           class="tab"
           :class="{ active: store.rightTab === t.key }"
+          :title="t.label"
+          :aria-label="t.label"
           @click="store.rightTab = t.key"
         >
-          <Icon :name="t.icon" :size="15" /> {{ t.label }}
+          <Icon :name="t.icon" :size="15" /> <span class="tab-label">{{ t.label }}</span>
           <span v-if="t.key === 'tests' && store.testRun?.running" class="spinner" style="width: 11px; height: 11px; color: var(--info)" />
           <span v-else-if="t.key === 'tests' && testBadge" class="badge" :class="testBadge.ok ? 'badge-pass' : 'badge-fail'">
             {{ testBadge.text }}
@@ -82,6 +84,16 @@ const elapsed = (ms?: number) => (ms ? (ms / 1000).toFixed(1) + 's' : '')
 <style scoped>
 .right {
   height: 100%;
+  container: rightpanel / inline-size;
+}
+.right .tab {
+  white-space: nowrap;
+}
+/* Narrow panel: tabs become icon-only (label stays as tooltip / aria-label). */
+@container rightpanel (max-width: 480px) {
+  .tab-label {
+    display: none;
+  }
 }
 .body {
   flex: 1;

@@ -200,10 +200,10 @@ function reset() {
   min-height: 0;
 }
 :deep(.todo-line) {
-  background: rgba(224, 160, 48, 0.12);
+  background: var(--todo-soft);
 }
 :deep(.todo-gutter) {
-  background: #e0a030;
+  background: var(--todo);
   width: 3px !important;
   margin-left: 3px;
 }

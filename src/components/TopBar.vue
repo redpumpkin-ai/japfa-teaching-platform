@@ -6,6 +6,7 @@ import { lessons, playableLessons } from '../course/lessons'
 import { currentLesson, isDone, openLesson } from '../course/actions'
 import { resetDatabase } from '../runtime/container'
 import { storage } from '../runtime/storage'
+import { isDark, toggleTheme } from '../theme'
 
 const menuOpen = ref(false)
 const moreOpen = ref(false)
@@ -116,6 +117,15 @@ async function doResetAll() {
       {{ status.text }}
     </div>
 
+    <button
+      class="icon-btn"
+      :title="isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'"
+      :aria-label="isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'"
+      @click="toggleTheme"
+    >
+      <Icon :name="isDark ? 'sun' : 'moon'" />
+    </button>
+
     <div class="more">
       <button class="icon-btn" aria-label="Menu lainnya" @click="moreOpen = !moreOpen">
         <Icon name="more" />
@@ -155,7 +165,7 @@ async function doResetAll() {
   display: grid;
   place-items: center;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   font-weight: 800;
   font-size: 13px;
   letter-spacing: 0.5px;
